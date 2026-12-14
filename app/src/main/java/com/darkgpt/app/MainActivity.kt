@@ -1489,8 +1489,8 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun triggerFileExport(type: ExportType, answer: String) {
-        when (type) {
+    private fun triggerFileExport(exportType: ExportType, answer: String) {
+        when (exportType) {
             ExportType.TXT -> {
                 pendingExportContent = answer
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -1550,7 +1550,7 @@ class MainActivity : Activity() {
     }
 
     private fun extractCodeBlocks(answer: String): List<Pair<String, String>> {
-        val blocks = Regex("
+        val blocks = Regex("```([^\\n`]*)\\n([\\s\\S]*?)```").findAll(answer).toList()
         val files = mutableListOf<Pair<String, String>>()
         val usedNames = mutableSetOf<String>()
 
@@ -1696,7 +1696,8 @@ class MainActivity : Activity() {
     }
 
     private fun renderContent(parent: LinearLayout, content: String) {
-        val pattern = Regex("        var cursor = 0
+        val pattern = Regex("```([^\\n`]*)\\n([\\s\\S]*?)```")
+        var cursor = 0
 
         pattern.findAll(content).forEach { match ->
             val before = content.substring(cursor, match.range.first)
